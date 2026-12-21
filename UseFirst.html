@@ -1,0 +1,482 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UseFirst · My kitchen</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1090px;padding:0 24px;background:#faf9f2;color:#173e31;font:16px system-ui}header,section,article,nav,.line{display:flex;align-items:center;gap:12px}header{padding:24px 0}b{font-size:19px}.brand{font:bold 32px Georgia;letter-spacing:-1.5px}.grow{flex:1}button,input,select{font:inherit;color:inherit;padding:11px 16px;border:1px solid #d8ded2;background:white;border-radius:12px;min-width:0}button{cursor:pointer;font-size:14px;font-weight:600}button:hover{box-shadow:0 0 0 2px #85af80}.dark,button.active{color:white;background:#174936;border-color:transparent}.hero{position:relative;background:#e2efcd;border-radius:26px;padding:36px 4%;overflow:hidden}.hero div{position:relative;z-index:1;max-width:65%}svg{position:absolute;right:2%;bottom:0;width:32%;max-height:100%}h1,h2{font:normal 46px/1.1 Georgia;margin:10px 0;letter-spacing:-1px}h2{font-size:30px}small{color:#607266;font-size:14px}em{font:700 12px system-ui;letter-spacing:2px}p{line-height:1.5;margin:10px 0 18px}nav{margin:26px 0 15px;flex-wrap:wrap}article{background:white;border:1px solid #e6e6dc;padding:16px;border-radius:18px;margin-bottom:9px}.icon{font-size:29px;background:#f7f6ef;padding:9px;border-radius:15px}.plain{border:0;background:transparent;padding:8px}.tag{background:#edf4e4;border-radius:20px;padding:6px 12px;font-size:13px;font-weight:600}.soon{background:#ffebcc;color:#924516}.late{background:#ffe1dd;color:#a7362b}dialog{border:0;border-radius:22px;padding:26px;width:min(430px,94%);color:inherit}dialog::backdrop{background:#102c2477}label{display:grid;gap:5px;margin:16px 0}footer{padding:18px 0 40px}.name{overflow-wrap:anywhere}.stats{display:flex;gap:10px;margin:18px 0}.stats div{flex:1;padding:16px;background:#e8efdf;border-radius:14px}strong{display:block;font:30px Georgia}
+@media(max-width:700px){body{padding:0 12px}header,nav,article{gap:6px;flex-wrap:wrap}.brand{font-size:25px}button{padding:10px}.hero{padding:22px}.hero div{max-width:100%}svg{width:110px;right:0}.hero p{padding-right:60px}h1{font-size:33px}article{padding:10px}.name{min-width:38%}.actions{width:100%;display:flex;justify-content:flex-end}nav h2.grow{flex:1 1 100%}.stats div{padding:9px}strong{font-size:22px}}
+
+.chips,.actions,dialog section{display:flex;flex-wrap:wrap;gap:6px}
+.chips:not(:empty){margin-bottom:16px}
+.chips .tag{background:#ffffffbd;overflow-wrap:anywhere}
+[data-reason]{display:block;width:100%;margin:5px 0}
+[aria-pressed=true]{background:#174936;color:white}
+#toast:not(:empty){position:fixed;bottom:18px;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;background:#173e31;color:white;border-radius:18px;padding:10px 16px;z-index:4}
+#toast button{color:#173e31}
+dialog,#toast,main{overflow-wrap:anywhere}
+footer section{margin-top:14px;flex-wrap:wrap}
+@media(max-width:700px){.chips{padding-bottom:24px}.actions button,dialog section button{padding:10px 8px}.hero p{padding:0}svg{width:90px}}
+.video{display:block;background:#174936;color:white;text-decoration:none;padding:12px 14px;border-radius:12px;font-weight:600;font-size:15px;margin-bottom:6px}
+.video:hover{background:#276047}summary{cursor:pointer;font-size:14px}details{margin:12px 0}
+#body details+button{margin-bottom:14px}
+.search{display:block;font-size:14px;color:#174936;margin-top:6px}
+.video[aria-disabled=true]{background:#e7e9e6;color:#595e59}
+.search[aria-disabled=true]{color:#666}
+</style>
+<header><span class="brand grow">🌱 UseFirst</span><button id="mode"></button><button class="dark" onclick="edit()">＋ Add item</button></header>
+<small id="notice"></small>
+<section class="hero"><div id="summary"></div>
+<svg viewBox="0 0 330 250" aria-hidden="true">
+<ellipse cx="167" cy="232" rx="147" ry="12" fill="#bdd69f"/>
+<g transform="rotate(-26 105 130)"><rect x="74" y="16" width="62" height="182" rx="31" fill="#d89242"/><path d="M76 55l34 -9M76 86l34 -9M76 117l34 -9" stroke="#ffdf9d" stroke-width="13" stroke-linecap="round"/></g>
+<path d="M176 151Q88 5 166 36Q199 -19 208 74Q275 -30 263 53Q343 47 211 158" fill="#308355"/><path d="M171 55L196 148L251 47M215 112L278 68" stroke="#96c765" stroke-width="5" fill="none"/>
+<circle cx="151" cy="115" r="46" fill="#ff744b"/><path d="M150 79l-31 -8 23 -3 -3 -20 16 17 27 -4 -20 12 9 15Z" fill="#174936"/>
+<path d="M60 112H272L253 230H81Z" fill="#eab96e"/><path d="M60 112H272V133H60Z" fill="#ffdb98"/><path d="M123 146a43 43 0 0 0 86 0" fill="none" stroke="#996335" stroke-width="8" stroke-linecap="round"/>
+<circle cx="259" cy="201" r="36" fill="#ffbb29"/><path d="M258 171Q211 166 220 139Q253 138 258 171" fill="#20543d"/></svg></section>
+<nav><h2 class="grow" id="heading"></h2><button onclick="show('All')">All</button><button onclick="show('Next 2 days')">Next 2 days</button><button onclick="show('History')">History</button></nav>
+<main></main><footer><small>Dates are personal reminders. Follow packaging and food safety guidance. • Stored in this browser</small><section><button onclick="exportBackup()">Export backup</button>
+<button onclick="$('#backup').click()">Import backup</button>
+<input hidden id="backup" type="file" accept=".json,application/json" onchange="importBackup(this.files[0]);this.value=''"></section></footer>
+<div id="toast" aria-live="polite"></div>
+<dialog><div class="line"><h2 class="grow" id="title"></h2><button onclick="box.close()" aria-label="Close">✕</button></div><div id="body"></div></dialog>
+<script>
+const $=s=>document.querySelector(s),box=$('dialog')
+function date(offset=0,now=new Date()){
+ let d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+offset,12)
+ return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
+}
+function gap(day,today=date()){return (Date.parse(day)-Date.parse(today))/86400000}
+function totals(rows,status){return rows.filter(x=>x.status===status).reduce((n,x)=>n+x.cost,0)}
+function esc(s){return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')}
+function demoRows(){return [['Spinach','1 bunch',25,0],['Paneer','200 g',90,1],['Tomatoes','500 g',30,2],['Bread','1 loaf',45,3],['Milk','1 L',60,4]].map(([name,qty,cost,n],id)=>({id,name,qty,cost,day:date(n)}))}
+const money=n=>'₹'+n.toLocaleString('en-IN',{maximumFractionDigits:2})
+
+let serial=Date.now(),snapshot=null,undoUntil=0
+function fresh(){
+ do{serial++}while(rows.some(x=>x.id===serial))
+ return serial
+}
+function migrate(list){
+ const ids=new Set(),reserved=new Set(list.map(x=>x.id))
+ for(const x of list){
+  if(!Number.isSafeInteger(x.id)||ids.has(x.id)){
+   do{x.id=fresh()}while(reserved.has(x.id))
+  }
+  ids.add(x.id)
+  x.portion??=1
+  while(/^[¼½¾] of /.test(x.qty)){
+   x.portion*=fractions.indexOf(x.qty[0])/4
+   x.qty=x.qty.slice(5)
+  }
+  x.addedOn??=x.done||date()
+  if(!x.reason)x.reason=x.status==='Discarded'?'Not given':''
+ }
+ return list
+}
+const index=id=>rows.findIndex(x=>x.id===id)
+function clearUndo(){
+ snapshot=null
+ $('#toast').innerHTML=''
+}
+function action(message,change){
+ clearUndo()
+ snapshot=JSON.stringify(rows)
+ undoUntil=Date.now()+6000
+ change()
+ save()
+ $('#toast').innerHTML=`${esc(message)} · <button onclick="undo()">Undo</button>`
+ const expiry=undoUntil
+ if(typeof setTimeout==='function')setTimeout(()=>{if(expiry===undoUntil)clearUndo()},6000)
+}
+function undo(){
+ if(snapshot&&Date.now()<=undoUntil){
+  rows=JSON.parse(snapshot)
+  clearUndo()
+  save()
+ }
+}
+function record(x,n,reason){
+ if(!n){
+  delete x.status;delete x.time;delete x.done;x.reason=''
+ }else Object.assign(x,{status:n===1?'Used':'Discarded',time:Date.now(),done:date(),reason:n===2?reason||'Not given':''})
+}
+function mark(i,n,reason){
+ const x=rows[i]
+ if(x)action(x.name+(n===1?' marked used':n===2?' discarded':' restored'),()=>record(x,n,reason))
+}
+const fractions=['','¼','½','¾']
+
+function amount(q){
+ const m=q.match(/^(\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?![\d.,/])/)
+ if(m)return {value:Number(m[0].replaceAll(',','')),suffix:q.slice(m[0].length)}
+}
+function quantity(x){
+ return x.portion<1?x.qty+' (~'+(Math.round(x.portion*100)||'<1')+'%)':x.qty
+}
+function scaled(q,f){
+ const a=amount(q)
+ if(a)return Number((a.value*f).toFixed(10))+a.suffix
+ if(/^[¼½¾] of /.test(q))return quantity({qty:q.slice(5),portion:fractions.indexOf(q[0])*f/4})
+ return fractions[f*4]+' of '+q
+}
+function split(x,f,n,reason){
+ const cents=Math.round(x.cost*100),part=Math.round(cents*f)
+ const piece={...x,id:fresh(),cost:part/100}
+ if(amount(x.qty)){
+  piece.qty=scaled(x.qty,f)
+  x.qty=scaled(x.qty,1-f)
+ }else{
+  piece.portion=(x.portion??1)*f
+  x.portion=(x.portion??1)*(1-f)
+ }
+ record(piece,n,reason)
+ x.cost=(cents-part)/100
+ rows.push(piece)
+}
+function partial(i,f,n=1,reason){
+ const x=rows[i]
+ if(!x||x.status||![.25,.5,.75].includes(f))return
+ action(fractions[f*4]+' of '+x.name+(n===1?' marked used':' discarded'),()=>split(x,f,n,reason))
+}
+const reasons=['Spoiled','Forgot about it','Bought too much',"Didn't like it"]
+function portion(id,discard=false){
+ const x=rows[index(id)]
+ const choices=fractions.slice(1).map((label,j)=>`<button data-part="${(j+1)/4}">${label}</button>`).join('')
+ popup((discard?'Discard ':'Used some · ')+x.name,`<p>${esc(quantity(x))} · ${money(x.cost)}</p>
+ <section>${discard?'<button data-part="1">All</button> Some':''}${choices}</section>
+ ${discard?'<p>Why are you discarding it?</p>'+reasons.map((r,j)=>`<button data-reason="${j}">${r}</button>`).join(''):''}`)
+ let f=1
+ function select(value){
+  f=value
+  document.querySelectorAll('[data-part]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.part===f))
+ }
+ if(discard)select(1)
+ document.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>discard?select(+b.dataset.part):partial(index(id),+b.dataset.part))
+ document.querySelectorAll('[data-reason]').forEach(b=>b.onclick=()=>{
+  const reason=reasons[b.dataset.reason]
+  if(f===1)mark(index(id),2,reason)
+  else partial(index(id),f,2,reason)
+ })
+}
+function due(d){return d<0?-d+'d overdue':d===0?'Today':d===1?'Tomorrow':'In '+d+' days'}
+function hero(soon){
+ const recipeCount=matches(pending).length
+ const count=soon.length,late=soon.filter(x=>gap(x.day)<0).length
+ const title=count?'Use these first':pending.length?'You’re all caught up':'What’s in your kitchen?'
+ const line=count?`${count} item${count===1?'':'s'} worth ${money(totals(soon,undefined))} need${count===1?'s':''} ${count===late?'attention':'using in the next 2 days'}${late?' · '+late+' overdue':''}`:
+ pending.length?'No items due in the next two days.':'Add a grocery and choose when to use it.'
+ const chips=soon.slice(0,5).map(x=>`<span class="tag">${icon(x.name)} ${esc(x.name)} · ${due(gap(x.day))}</span>`).join('')
+ return `<em>${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'}).toUpperCase()}</em>
+ <h1>${title}</h1><p>${line}</p><section class="chips">${chips}${count>5?'+'+(count-5)+' more':''}</section>
+ ${pending.length?'<button class="dark" onclick="ideas()">'+(recipeCount?'Chef recipes ('+recipeCount+') ↗':'Meal ideas')+'</button>':'<button class="dark" onclick="edit()">Add groceries</button>'}`
+}
+function card(x,h){
+ const d=gap(x.day),i=`index(${x.id})`
+ const cls=h?(x.status==='Used'?'':'late'):d<=0?'late':d<=2?'soon':''
+ const details=h?' · '+x.done+(x.status==='Discarded'?' · '+x.reason:''):''
+ const buttons=h?`<button onclick="mark(${i})">Restore</button>`:
+ `<button class="plain" onclick="edit(${i})">Edit</button>
+ <button onclick="mark(${i},1)">✓ Used</button><button onclick="portion(${x.id})">Some…</button>
+ <button class="plain" onclick="portion(${x.id},true)">Discard</button>`
+ return `<article><span class="icon">${icon(x.name)}</span><div class="grow name"><b>${esc(x.name)}</b><br>
+ <small>${esc(quantity(x))} · ${money(x.cost)}${esc(details)}</small></div>
+ <span class="tag ${cls}">${h?x.status:due(d)}</span><div class="actions">${buttons}</div></article>`
+}
+function stats(history){
+ const discarded=history.filter(x=>x.status==='Discarded'),groups=new Map()
+ for(const x of discarded)groups.set(x.reason,(groups.get(x.reason)||0)+x.cost)
+ const breakdown=Array.from(groups,([r,n])=>esc(r)+' '+money(n)).join(' · ')
+ return `<div class="stats"><div>Used<strong>${money(totals(history,'Used'))}</strong></div>
+ <div>Discarded<strong>${money(totals(history,'Discarded'))}</strong></div></div>
+ <small>${breakdown}</small><p>Discarded this week ${money(week(discarded))} · last week ${money(week(discarded,1))}</p>`
+}
+
+const foods=[
+ ['cheese|चीज़|चीज',14,'🧀'],
+ ['spinach|palak|पालक',2,'🥬'],['coriander|dhania|dhaniya|धनिया',3,'🌿'],
+ ['milk|doodh|दूध',2,'🥛'],['paneer|पनीर',3,'🧀'],['curd|dahi|दही',3,'🥣'],
+ ['bread|ब्रेड',3,'🍞'],['banana|kela|केला',3,'🍌'],['tomato|tamatar|टमाटर',4,'🍅'],
+ ['capsicum|shimla mirch|शिमला मिर्च',5,'🫑'],['carrot|gajar|गाजर',7,'🥕'],
+ ['potato|aloo|आलू',14,'🥔'],['onion|pyaz|pyaaz|प्याज',21,'🧅'],
+ ['egg|anda|अंडा',10,'🥚'],['rice|chawal|चावल',180,'🍚'],['atta|आटा',90,'🌾'],
+ ['dal|daal|दाल',180,'🫘'],['cauliflower|gobi|gobhi|गोभी',null,'🥦']
+]
+const aliases=new Map()
+for(const food of foods)for(const word of food[0].split('|'))aliases.set(word,food)
+function singular(s){
+ const word=s.toLowerCase().trim().replace(/\s+/g,' ')
+ return aliases.has(word)?word:word.replace(/(o|sh|ch|x|ss|z)es$/,'$1').replace(/(?<!s)s$/,'')
+}
+function lookup(s){
+ return aliases.get(singular(s))||s.split(/\s+/).map(w=>aliases.get(singular(w))).find(Boolean)
+}
+function normalize(s){return lookup(s)?.[0].split('|')[0]||singular(s)}
+function icon(s){return lookup(s)?.[2]||'🛒'}
+function suggest(){
+ const day=$('[name=day]'),food=$('[name=food]'),hint=$('#hint')
+ let manual=false
+ day.oninput=day.onchange=()=>{manual=true;hint.textContent=''}
+ food.oninput=()=>{
+  if(manual)return
+  const days=lookup(food.value)?.[1]
+  day.value=date(days||2)
+  hint.textContent=days?`Suggested: ${days} days · adjust if needed`:''
+ }
+}
+function duplicate(x,name){
+ const y=pending.find(y=>y!==x&&normalize(y.name)===normalize(name))
+ if(!y)return false
+ const when=new Date(y.day+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})
+ return !confirm(`You already have ${y.name} (${quantity(y)}, use by ${when}). Save another batch?`)
+}
+const recipes=[
+ ['Palak paneer',/spinach|palak/,/paneer/,'Blend blanched spinach. Simmer with garlic, cumin and paneer.'],
+ ['Tomato toast',/tomato|tamatar/,/bread/,'Top toasted bread with chopped tomatoes, pepper and lemon.'],
+ ['Banana shake',/banana|kela/,/milk|doodh/,'Blend banana with chilled milk and cardamom.'],
+ ['Paneer bhurji',/paneer/,/tomato|tamatar|onion|pyaaz|pyaz/,'Sauté onion or tomato with turmeric. Add crumbled paneer and cook through.'],
+ ['Aloo palak',/potato|aloo/,/spinach|palak/,'Sauté cumin and garlic. Add boiled potatoes and spinach and cook until tender.'],
+ ['Aloo gobi',/potato|aloo/,/cauliflower|gobhi|gobi/,'Cook diced potatoes and cauliflower with turmeric and cumin until tender.'],
+ ['Dal tadka',/tomato|tamatar/,/onion|pyaaz|pyaz/,'Fry cumin, onion and tomato in ghee. Stir into cooked dal and simmer.'],
+ ['Egg bhurji',/egg|anda/,/onion|pyaaz|pyaz/,'Sauté chopped onion and chilli. Stir in beaten eggs and cook until firm.'],
+ ['Curd rice',/curd|dahi/,/rice|chawal/,'Mix cooled cooked rice with curd. Top with tempered mustard seeds and curry leaves.'],
+ ['Banana lassi',/banana|kela/,/curd|dahi/,'Blend banana and curd with a splash of water and cardamom.'],
+ ['Bread upma',/bread/,/onion|pyaz|pyaaz/,'Temper mustard seeds and fry onion. Toss with cubed toasted bread and lemon.'],
+ ['Tomato chutney',/tomato|tamatar/,/coriander|dhani?a|dhaniya/,'Cook tomato with garlic and chilli. Cool and blend with coriander.'],
+ ['Palak dal',/spinach|palak/,/dal|daal/,'Simmer cooked dal with chopped spinach. Finish with garlic and cumin.'],
+ ['Aloo paratha',/potato|aloo/,/atta/,'Stuff atta dough with spiced mashed potatoes. Roll and cook both sides on a tawa.'],
+ ['Gajar ka halwa',/carrot|gajar/,/milk|doodh/,'Simmer grated carrots in milk, stirring until thick. Finish with ghee, sugar and cardamom to taste.'],
+ ['Cheese toast',/cheese/,/bread/,'Top bread with grated cheese and toast in a covered pan until the cheese melts and the base is crisp.'],
+ ['Carrot and cheese patties',/carrot|gajar/,/cheese/,'Squeeze excess moisture from grated carrot. Mix with grated cheese and a little besan. Shape into small patties and pan-fry until golden and cooked through.'],
+ ['Vegetable pulao',/rice|chawal/,/carrot|gajar|capsicum|cauliflower|gobi/,'Sauté vegetables with cumin. Add rice and water and cook covered until tender.']
+]
+function matches(list){
+ const eligible=list.filter(x=>!x.status&&gap(x.day)>=0).sort((a,b)=>a.day.localeCompare(b.day))
+ return recipes.map(([name,a,b,steps])=>{
+  function find(pattern){
+   const exact=new RegExp('^(?:'+pattern.source+')$')
+   return eligible.find(x=>normalize(x.name).split(' ').some(word=>exact.test(normalize(word))))
+  }
+  const items=[find(a),find(b)]
+  if(!items[0]||!items[1]||items[0]===items[1])return null
+  items.sort((x,y)=>x.day.localeCompare(y.day))
+  return {name,items,steps}
+ }).filter(Boolean).sort((a,b)=>a.items[0].day.localeCompare(b.items[0].day))
+}
+function defaultShare(q){
+ const a=amount(q)
+ if(!a)return 1
+ const unit=a.suffix.trim().toLowerCase()
+ const limit=/^(kg|kgs|kilograms?|l|ltr|litres?|liters?)$/.test(unit)?1:
+  /^(g|gm|gms|grams?|ml|millilitres?|milliliters?)$/.test(unit)?1000:6
+ return a.value>limit ? .5 : 1
+}
+function chooseShares(ids){
+ const fields=ids.map(id=>{
+  const x=rows[index(id)],initial=defaultShare(x.qty)
+  const options=[1,.75,.5,.25].map(f=>'<option value="'+f+'"'+(f===initial?' selected':'')+'>'+(f===1?'All':fractions[f*4])+'</option>')
+  return '<label>'+esc(x.name)+' · '+esc(quantity(x))+'<select data-share>'+options.join('')+'</select></label>'
+ })
+ box.close()
+ popup('How much did you use?',fields.join('')+'<button class="dark" id="confirmCook">Confirm</button>')
+ $('#confirmCook').onclick=()=>cook(ids,Array.from(document.querySelectorAll('[data-share]'),el=>Number(el.value)))
+}
+function cook(ids,shares=ids.map(()=>1)){
+ const items=ids.map(id=>rows[index(id)])
+ if(!ids.length||new Set(ids).size!==ids.length||shares.length!==ids.length||
+  items.some((x,i)=>!x||x.status||gap(x.day)<0||![1,.75,.5,.25].includes(shares[i]))){
+  box.close();show(tab);return
+ }
+ action(items.map(x=>x.name).join(' + ')+' marked used',()=>{
+  items.forEach((x,i)=>shares[i]===1?record(x,1):split(x,shares[i],1))
+ })
+}
+const videos={
+ 'Palak paneer':['pcK36lZLLEE','Palak paneer'],
+ 'Tomato toast':['lT71kEPsy2Q','Tomato bruschetta'],
+ 'Banana shake':['SYYNkMwKHlw','Chocolate banana milkshake'],
+ 'Paneer bhurji':['-w5uBstq3Ok','Amritsari paneer bhurji','Chef Ranveer Brar'],
+ 'Aloo palak':['4p7rTvaUM9E','Aloo palak'],
+ 'Aloo gobi':['PUMrE90q2OY','Aloo gobi'],
+ 'Dal tadka':['M8JJEsTCs3k','Dal tadka'],
+ 'Egg bhurji':['UpvIsNxEzW0','Egg bhurji'],
+ 'Curd rice':['pRYLbqvTpuc','Curd rice'],
+ 'Banana lassi':['wp_ovnc4UHE','Banana walnut lassi'],
+ 'Bread upma':['VocUzFjxO3E','Bread upma'],
+ 'Tomato chutney':['sK9v-LQOCz0','Tomato chutney'],
+ 'Palak dal':['EN0QSPFRJhQ','Palak dal'],
+ 'Aloo paratha':['fTuCERh_Zkc','Aloo paratha'],
+ 'Gajar ka halwa':['yW7Z8snRkUs','Gajar ka halwa'],
+ 'Cheese toast':['Hc9Fc73ouj4','Cheese garlic toast'],
+ 'Vegetable pulao':['CNl4aicxDtY','Vegetable pulao']
+}
+function offline(){return typeof navigator!=='undefined'&&navigator.onLine===false}
+function videoLink(name){
+ const video=Object.hasOwn(videos,name)?videos[name]:null
+ const disconnected=offline()
+ function link(cls,url,label){
+  const attrs=disconnected?'aria-disabled="true"':'href="'+url+'" target="_blank" rel="noopener noreferrer"'
+  return '<a class="'+cls+'" '+attrs+'>'+esc(label)+'</a>'
+ }
+ const query=encodeURIComponent(name+' recipe')
+ const search=link(video?'search':'video','https://www.youtube.com/results?search_query='+query,
+  video?'Search YouTube':'Search YouTube for '+name)
+ const note=disconnected?'<small>Needs internet</small>':''
+ if(!video)return search+note
+ const [id,title,channel='Sanjeev Kapoor Khazana']=video
+ return link('video','https://www.youtube.com/watch?v='+id,'▶ Watch '+title+' on YouTube ↗')+
+  '<small>'+esc(channel)+'</small>'+search+note
+}
+function ideas(){
+ const cards=matches(pending).map(({name,items,steps})=>{
+  const line=items.map(x=>`${esc(x.name)} (${due(gap(x.day)).toLowerCase()})`).join(' + ')
+  return `<p><b>${name}</b><br><small>Uses ${line}</small></p>${videoLink(name)}<details${offline()?' open':''}><summary>Quick offline instructions</summary><p>${steps}</p></details>
+  <button onclick="chooseShares([${items.map(x=>x.id)}])">Cooked this</button>`
+ })
+ popup('Chef recipes','<small>YouTube opens in a new tab and needs internet. Videos may use extra ingredients. Overdue items are excluded.</small>'+(cards.join('')||'<p>No pair matched. Try palak + paneer or rice + curd.</p>'))
+}
+
+let demo=true,rows=[],tab='All',pending=[],storage=true,lastBackup='',dismissed=false
+const kitchens={},key=()=>demo?'ufSample':'ufOwn'
+try{
+ demo=localStorage.useFirstMode!=='own'
+ lastBackup=localStorage.getItem('lastBackup')||''
+}catch{storage=false}
+function load(){
+ clearUndo()
+ const k=key()
+ if(!kitchens[k]){
+  try{
+   const data=JSON.parse(localStorage.getItem(k))
+   kitchens[k]=migrate(data??(demo?demoRows():[]))
+   if(data&&storage)localStorage.setItem(k,JSON.stringify(kitchens[k]))
+  }catch{storage=false;kitchens[k]??=migrate(demo?demoRows():[])}
+ }
+ rows=kitchens[k]
+ show('All')
+}
+function save(){
+ kitchens[key()]=rows
+ if(storage)try{
+  localStorage.setItem(key(),JSON.stringify(rows))
+  localStorage.useFirstMode=demo?'demo':'own'
+ }catch{storage=false}
+ box.close();show(tab)
+}
+$('#mode').onclick=()=>{
+ demo=!demo
+ if(!demo&&storage)try{
+  if(!localStorage.getItem('ufAsked')&&typeof navigator!=='undefined'){
+   navigator.storage?.persist?.()?.catch?.(()=>{})
+   localStorage.setItem('ufAsked','1')
+  }
+ }catch{}
+ load();save()
+}
+function notice(){
+ const first=rows.reduce((d,x)=>x.addedOn<d?x.addedOn:d,date())
+ const remind=!demo&&rows.length&&!dismissed&&gap(date(),lastBackup||first)>=30
+ const el=$('#notice')
+ el.innerHTML=(!storage?'Storage unavailable. Changes are temporary. ':'')+
+ (demo?'Demo kitchen · Sample data only. Switch to My kitchen to track your groceries.':'')+
+ (remind?'Last backup over 30 days ago · <button onclick="exportBackup()">Export backup</button> <button aria-label="Dismiss" onclick="dismissed=true;notice()">×</button>':'')
+ el.style.display=el.innerHTML?'block':'none'
+ el.style.marginBottom='12px'
+}
+function validDate(s){
+ return typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().startsWith(s)
+}
+function validBackup(data){
+ return data?.version===1&&['ufOwn','ufSample'].every(k=>Array.isArray(data[k])&&data[k].every(x=>
+  x&&typeof x.name==='string'&&x.name.trim()&&typeof x.qty==='string'&&x.qty.trim()&&
+  (x.portion==null||Number.isFinite(x.portion)&&x.portion>0&&x.portion<=1)&&
+  Number.isFinite(x.cost)&&x.cost>=0&&validDate(x.day)&&(x.addedOn==null||validDate(x.addedOn))&&
+  (x.reason==null||typeof x.reason==='string')&&[undefined,'Used','Discarded'].includes(x.status)&&
+  (!x.status||validDate(x.done))&&(x.time==null||Number.isFinite(x.time))))
+}
+function backupJSON(){
+ const data={version:1}
+ for(const k of ['ufOwn','ufSample']){
+  data[k]=kitchens[k]??migrate(JSON.parse(localStorage.getItem(k))??(k==='ufSample'?demoRows():[]))
+ }
+ if(!validBackup(data))throw Error('Invalid records')
+ return JSON.stringify(data,null,2)
+}
+function download(json){
+ if(typeof Blob==='undefined'||typeof URL==='undefined'||!URL.createObjectURL||!document.createElement)return false
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}))
+ a.download='usefirst-backup-'+date()+'.json'
+ a.click()
+ if(typeof setTimeout==='function')setTimeout(()=>URL.revokeObjectURL?.(a.href),1000)
+ return true
+}
+function exportBackup(){
+ try{
+  if(!download(backupJSON()))return
+  lastBackup=date()
+  if(storage)localStorage.setItem('lastBackup',lastBackup)
+  notice()
+ }catch{if(typeof alert==='function')alert('Could not complete backup. Check browser storage.')}
+}
+async function importBackup(file){
+ if(!file)return
+ let data
+ try{
+  data=JSON.parse(await file.text())
+  if(!validBackup(data))throw Error()
+ }catch{return alert('Invalid UseFirst backup. Nothing changed.')}
+ if(!storage)return alert('Storage unavailable. Import cancelled.')
+ if(!confirm('Replace both kitchens with this backup? Export your current records first if needed.'))return
+ const old={},written=[]
+ try{
+  for(const k of ['ufOwn','ufSample']){
+   old[k]=localStorage.getItem(k)
+   localStorage.setItem(k,JSON.stringify(migrate(data[k])))
+   written.push(k)
+  }
+  localStorage.setItem('lastBackup',date())
+ }catch{
+  for(const k of written.reverse())localStorage.setItem(k,old[k]??'[]')
+  return alert('Import failed. Check available space.')
+ }
+ lastBackup=date()
+ kitchens.ufOwn=data.ufOwn;kitchens.ufSample=data.ufSample
+ load()
+}
+function week(list,back=0,now=new Date()){
+ const monday=date(-((now.getDay()+6)%7)-7*back,now)
+ return totals(list.filter(x=>gap(x.done,monday)>=0&&gap(x.done,monday)<7),'Discarded')
+}
+function show(t){
+ tab=t
+ $('#mode').textContent=demo?'My kitchen →':'View demo'
+ notice()
+ pending=rows.filter(x=>!x.status).sort((a,b)=>a.day.localeCompare(b.day))
+ const soon=pending.filter(x=>gap(x.day)<=2),history=rows.filter(x=>x.status).sort((a,b)=>b.time-a.time)
+ const h=t==='History',items=h?history:t==='All'?pending:soon
+ $('#summary').innerHTML=hero(soon)
+ $('#heading').textContent=h?'History':'In your kitchen · '+items.length
+ document.querySelectorAll('nav button').forEach(b=>{
+  b.classList.toggle('active',b.textContent===t)
+  b.setAttribute('aria-pressed',b.textContent===t)
+ })
+ $('main').innerHTML=(h?stats(history):'')+(items.map(x=>card(x,h)).join('')||
+ '<p>'+(h?'Mark an item used or discarded to see its value here.':pending.length?'Nothing due soon.':'Your kitchen is empty.')+'</p>')
+}
+function popup(title,html){$('#title').textContent=title;$('#body').innerHTML=html;box.showModal()}
+function edit(i){
+ let x=rows[i]||{name:'',qty:'',cost:'',day:date(2)}
+ popup((i==null?'Add item':'Edit item')+(demo?' · Demo':''),'<form><label>Grocery<input required maxlength="60" name="food" placeholder="e.g. Paneer" value="'+esc(x.name)+'"></label><label>Quantity<input required maxlength="30" name="qty" placeholder="200 g" value="'+esc(x.qty)+'"></label><label>Total price (₹)<input required type="number" min="0" max="999999" step=".01" name="cost" value="'+x.cost+'"></label><label>Plan to use by<input required type="date" name="day" value="'+x.day+'"><small id="hint"></small></label><button class="dark">Save item</button> '+(i==null?'':'<button type="button" id="remove">Delete entry</button>')+'</form>')
+ if(i==null)suggest()
+ if(i!=null)$('#remove').onclick=()=>{if(confirm('Delete this entry without recording any waste?')){clearUndo();rows.splice(i,1);save()}}
+ $('form').onsubmit=e=>{
+ e.preventDefault()
+ let f=new FormData(e.target),name=f.get('food').trim(),qty=f.get('qty').trim()
+ if(!name||!qty)return alert('Enter a grocery and quantity.')
+ if(duplicate(x,name))return
+ clearUndo()
+ rows[i??rows.length]={...x,portion:qty===x.qty?(x.portion??1):1,id:x.id??fresh(),addedOn:x.addedOn??date(),reason:x.reason??"",name,qty,cost:Number(f.get('cost')),day:f.get('day')};tab='All';save()
+ }
+}
+
+load()
+let today=date()
+setInterval(()=>{if(today!==date()){today=date();show(tab)}},30000)
+</script></html>
