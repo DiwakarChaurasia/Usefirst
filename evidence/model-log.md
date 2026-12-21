@@ -1,0 +1,27 @@
+# Codex model and effort log
+
+The available local Codex session files, including compressed rollouts, and the thread index contained no matching UseFirst or NewProject record. The task summaries below come from the project conversation, source files and observed outputs. They are grouped by work, not reconstructed session boundaries. Dates, exact model IDs, actual settings and the original effort rationale need owner confirmation from a session export. Git dates refer to repository preparation only.
+
+| Date | Task | Model | Reasoning effort | Why this effort fit | Outcome |
+| --- | --- | --- | --- | --- | --- |
+| TODO (owner to confirm) | Understand and define the dinner-time decision | TODO (owner to confirm) | TODO (owner to confirm) | TODO (owner to confirm) | Demo kitchen and two-week pilot design |
+| TODO (owner to confirm) | Design the mobile layout and plan portions | TODO (owner to confirm) | TODO (owner to confirm) | TODO (owner to confirm) | Stable IDs, paise rounding and undo boundaries |
+| TODO (owner to confirm) | Build the app and recipe fallback | TODO (owner to confirm) | TODO (owner to confirm) | TODO (owner to confirm) | 18 rules, 17 direct video entries and search fallback |
+| TODO (owner to confirm) | Debug reload and 360px tests | TODO (owner to confirm) | TODO (owner to confirm) | TODO (owner to confirm) | Private iframe storage and repeated browser checks |
+| TODO (owner to confirm) | Deliver documentation and release builder | TODO (owner to confirm) | TODO (owner to confirm) | TODO (owner to confirm) | Local standalone HTML and agent instructions |
+| TODO (owner to confirm) | Automate CI, Pages and releases | TODO (owner to confirm) | TODO (owner to confirm) | TODO (owner to confirm) | Three workflow definitions parsed locally |
+
+## Effort policy
+
+Proposed for future work. Historical use is unconfirmed.
+
+- **Low** for documentation and small CSS edits. Review the diff and inspect the affected viewport.
+- **Medium** for features such as ingredient aliases or recipe links. Check the happy path and missing data.
+- **High** for the data model, partial splits, migration and test harness changes. Trace rounding, rollback, old records, reloads and isolation across browser contexts.
+
+## Why these Codex capabilities fit
+
+- Source edits kept the runnable product in one file. Executing that same script in Node avoided duplicating the calculation logic in tests.
+- Browser automation reproduced the reported carrot and cheese case. The isolated iframe tests layout at 360px even when a desktop browser clamps its window width.
+- Search located a standalone paneer bhurji video. When a suitable carrot-cheese video could not be verified, the implementation used an encoded search link.
+- Shell commands checked repeated runs and built the release. Git records real preparation steps and GitHub Actions defines future checks. Hosted outcomes are pending.
