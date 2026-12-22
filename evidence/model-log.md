@@ -11,6 +11,11 @@ The available local Codex session files, including compressed rollouts, and the 
 | TODO (owner to confirm) | Deliver documentation and release builder | TODO (owner to confirm) | TODO (owner to confirm) | TODO (owner to confirm) | Local standalone HTML and agent instructions |
 | TODO (owner to confirm) | Automate CI, Pages and releases | TODO (owner to confirm) | TODO (owner to confirm) | TODO (owner to confirm) | Three workflow definitions parsed locally |
 
+## Logged at the time (from 22 Dec 2026)
+
+| Date | Task | Model | Reasoning effort | Why this effort fit | Outcome |
+| --- | --- | --- | --- | --- | --- |
+
 ## Effort policy
 
 Proposed for future work. Historical use is unconfirmed.

@@ -31,11 +31,15 @@ Earlier scripted checks exercised six recipe confirmations with undo, intercepte
 
 ## Owner-reported checks
 
-The owner reported completing the layout check for chips and action buttons and the export/import round trip in Chrome on Android. Device, browser version and date — TODO (owner to confirm).
+The owner reported completing the phone layout check for chips and action buttons and the backup export/import round trip on 20 Dec 2026 in Chrome on Android.
+
+## External review
+
+The owner used Claude (Anthropic) to review Codex output between 20–21 Dec 2026. That review independently re-ran node checks.cjs (83/83) and node test.cjs 10/10 on regular Google Chrome on Linux on 21 Dec 2026.
 
 ## Not verified
 
-- Regular desktop Chrome reliability. A local attempt timed out. The repeat series used Headless Shell.
+- Regular Google Chrome on Windows. A local attempt timed out. The repeat series used Headless Shell.
 - Ubuntu Node 22 execution, hosted Actions, Pages URL and GitHub Release download.
 - YouTube playback and continued third-party availability.
 - Household waste reduction, individual model choices and reasoning settings.

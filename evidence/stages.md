@@ -42,7 +42,7 @@ Represent a purchase as a stable batch. Split in paise, give the recorded portio
 
 Implemented aliases, portion choices, discard reasons, recipe pairing and local backup. A missing video gets a search link. Only explicit video and search clicks leave the app.
 
-- **Artifacts** — UseFirst.html and checks.cjs in cd557db
+- **Artifacts** — UseFirst.html and checks.cjs in 2309e10
 - **Verification** — Carrot plus milk and cheese plus bread create new matches. The suite removes the video map temporarily and calls ideas() to test missing links.
 - **Codex model** — TODO (owner to confirm)
 - **Reasoning effort** — TODO (owner to confirm)
@@ -51,7 +51,7 @@ Implemented aliases, portion choices, discard reasons, recipe pairing and local 
 
 Used the embedded script in a Node VM for data checks and an isolated browser for storage, forms and layout. The mobile iframe gets a private store so it cannot change the parent reload test.
 
-- **Artifacts** — checks.cjs and test.cjs in cd557db
+- **Artifacts** — checks.cjs and test.cjs in 2309e10
 - **Verification** — 83 assertions and a 10/10 Headless Shell series. See verification.md for a separate intermittent exit and Android owner checks.
 - **Codex model** — TODO (owner to confirm)
 - **Reasoning effort** — TODO (owner to confirm)
@@ -60,7 +60,7 @@ Used the embedded script in a Node VM for data checks and an isolated browser fo
 
 Packaged the app as one downloadable HTML file. Added quick start, agent guidance and MIT licensing.
 
-- **Artifacts** — release.cjs in cd557db, README.md, AGENTS.md and LICENSE in 93d5f67
+- **Artifacts** — release.cjs in 2309e10, README.md, AGENTS.md and LICENSE in 7306d35
 - **Verification** — Run node release.cjs and compare dist/UseFirst.html byte for byte with UseFirst.html. Publishing is pending.
 - **Codex model** — TODO (owner to confirm)
 - **Reasoning effort** — TODO (owner to confirm)
@@ -69,7 +69,7 @@ Packaged the app as one downloadable HTML file. Added quick start, agent guidanc
 
 Configured push and pull request tests, a Pages job gated by successful main push CI and a tested release for version tags. The app also checks date rollover while open.
 
-- **Artifacts** — ci.yml, pages.yml and release.yml under .github/workflows in b6f086f
+- **Artifacts** — ci.yml, pages.yml and release.yml under .github/workflows in 0214a49
 - **Verification** — Parsed all three YAML files locally and inspected triggers and jobs. Hosted execution and publishing remain unverified.
 - **Codex model** — TODO (owner to confirm)
 - **Reasoning effort** — TODO (owner to confirm)
