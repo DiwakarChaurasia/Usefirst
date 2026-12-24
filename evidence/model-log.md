@@ -15,6 +15,7 @@ The available local Codex session files, including compressed rollouts, and the 
 
 | Date | Task | Model | Reasoning effort | Why this effort fit | Outcome |
 | --- | --- | --- | --- | --- | --- |
+| 24 Dec 2026 | Fix LICENSE holder formatting | TODO (owner to confirm) | Medium | One-line text fix, easy to check by reading the diff | LICENSE corrected |
 
 ## Effort policy
 
