@@ -37,9 +37,13 @@ The owner reported completing the phone layout check for chips and action button
 
 The owner used Claude (Anthropic) to review Codex output between 20–21 Dec 2026. That review independently re-ran node checks.cjs (83/83) and node test.cjs 10/10 on regular Google Chrome on Linux on 21 Dec 2026.
 
+## Verified deployment (owner-reported)
+
+On 26 Dec 2026, GitHub Actions CI and Deploy UseFirst both passed. The owner confirmed the [live GitHub Pages demo](https://diwakarchaurasia.github.io/Usefirst/).
+
 ## Not verified
 
 - Regular Google Chrome on Windows. A local attempt timed out. The repeat series used Headless Shell.
-- Ubuntu Node 22 execution, hosted Actions, Pages URL and GitHub Release download.
+- Ubuntu Node 22 execution and GitHub Release download.
 - YouTube playback and continued third-party availability.
 - Household waste reduction, individual model choices and reasoning settings.

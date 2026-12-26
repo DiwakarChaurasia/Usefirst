@@ -16,6 +16,7 @@ The available local Codex session files, including compressed rollouts, and the 
 | Date | Task | Model | Reasoning effort | Why this effort fit | Outcome |
 | --- | --- | --- | --- | --- | --- |
 | 24 Dec 2026 | Fix LICENSE holder formatting | 6.3 Astra | Medium | One-line text fix, easy to check by reading the diff | LICENSE corrected |
+| 26 Dec 2026 | Add live demo URL and hosted results | 6.3 Astra | Medium | Text-only update, checked by reading the diff | README and verification updated |
 
 ## Effort policy
 
@@ -30,4 +31,4 @@ Proposed for future work. Historical use is unconfirmed.
 - Source edits kept the runnable product in one file. Executing that same script in Node avoided duplicating the calculation logic in tests.
 - Browser automation reproduced the reported carrot and cheese case. The isolated iframe tests layout at 360px even when a desktop browser clamps its window width.
 - Search located a standalone paneer bhurji video. When a suitable carrot-cheese video could not be verified, the implementation used an encoded search link.
-- Shell commands checked repeated runs and built the release. Git records real preparation steps and GitHub Actions defines future checks. Hosted outcomes are pending.
+- Shell commands checked repeated runs and built the release. Git records real preparation steps and GitHub Actions defines future checks. See [hosted CI and Pages results](verification.md#verified-deployment-owner-reported).

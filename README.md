@@ -2,7 +2,7 @@
 
 Which groceries need attention before dinner? UseFirst ranks batches by your planned use date, suggests meals from ingredients on hand and records what you use or discard in rupees.
 
-**Live demo** · https://OWNER.github.io/REPOSITORY/ (placeholder, deployment pending)
+**Live demo** · https://diwakarchaurasia.github.io/Usefirst/
 
 [Runnable app](UseFirst.html) · [Codex Evidence Pack](evidence/README.md) · [MIT license](LICENSE)
 
@@ -54,7 +54,7 @@ The VM checks 83 assertions. The browser suite exercises the 360px layout, stora
 
 ### 7. Deliver
 
-Open the single file locally or use the Pages deployment when available. Used value represents groceries consumed, not proven savings or avoided emissions.
+Open the single file locally or try the live demo above. Used value represents groceries consumed, not proven savings or avoided emissions.
 
 [Deliver evidence](evidence/stages.md#deliver)
 
@@ -76,4 +76,4 @@ node release.cjs
 
 Set CHROME to the browser executable if needed. In PowerShell use `$env:CHROME='C:\Program Files\Google\Chrome\Application\chrome.exe'`. On Linux use `export CHROME="$(which google-chrome)"`. The release script reruns the Node checks and copies the app to `dist/UseFirst.html`. Run the browser suite separately.
 
-For GitHub Pages, select GitHub Actions as the Pages source before pushing main. After deployment replace the placeholder above. Pushing a version tag such as `v1.0.0` triggers tests and attaches the HTML to a GitHub Release. See [verification limits](evidence/verification.md#not-verified).
+For GitHub Pages, select GitHub Actions as the Pages source before pushing main. Pushing a version tag such as `v1.0.0` triggers tests and attaches the HTML to a GitHub Release. See [verification limits](evidence/verification.md#not-verified).
