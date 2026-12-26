@@ -39,11 +39,12 @@ The owner used Claude (Anthropic) to review Codex output between 20–21 Dec 202
 
 ## Verified deployment (owner-reported)
 
-On 26 Dec 2026, GitHub Actions CI and Deploy UseFirst both passed. The owner confirmed the [live GitHub Pages demo](https://diwakarchaurasia.github.io/Usefirst/).
+On 26 Dec 2026, UseFirst CI and Deploy UseFirst passed on GitHub Actions (ubuntu-latest, Node 22). The owner confirmed the [live GitHub Pages demo](https://diwakarchaurasia.github.io/Usefirst/).
+
+On 26 Dec 2026, Release UseFirst #1 passed for tag `v1.0.0`. The owner downloaded `UseFirst.html` from the `v1.0.0` release and opened it.
 
 ## Not verified
 
 - Regular Google Chrome on Windows. A local attempt timed out. The repeat series used Headless Shell.
-- Ubuntu Node 22 execution and GitHub Release download.
 - YouTube playback and continued third-party availability.
 - Household waste reduction, individual model choices and reasoning settings.
