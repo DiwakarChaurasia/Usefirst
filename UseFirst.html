@@ -190,26 +190,15 @@ function score(history,now=new Date()){
  const weeks=new Map()
  let total=0,thisWeek=0,streak=0
  for(const x of history){
-  if(!x.status||!x.done)continue
+  if(x.status!=='Used'||!x.done||!x.day||x.done>x.day)continue
   const offset=Math.floor(gap(x.done,monday)/7)
-  const group=weeks.get(offset)??{used:0,discarded:false}
-  weeks.set(offset,group)
-  if(x.status==='Discarded')group.discarded=true
-  if(x.status!=='Used')continue
-  group.used++
-  const points=x.done<=x.day?Math.round(10*(x.portion??1)):0
+  const points=Math.round(10*(x.portion??1))
   total+=points
   if(offset===0)thisWeek+=points
+  if(offset<0)weeks.set(offset,(weeks.get(offset)??0)+1)
  }
- // Only closed weeks can qualify. A discard never removes an earned bonus.
- for(const [offset,group] of weeks){
-  if(offset<0&&group.used>=3&&!group.discarded)total+=25
- }
- for(let offset=-1;weeks.has(offset);offset--){
-  const group=weeks.get(offset)
-  if(!group.used||group.discarded)break
-  streak++
- }
+ for(const count of weeks.values())if(count>=3)total+=25
+ while(weeks.has(-1-streak))streak++
  return {total,thisWeek,streak}
 }
 function scoreCard(history){
@@ -219,7 +208,7 @@ function scoreCard(history){
  <dl><div><dt>Total score</dt><dd>${total}</dd></div>
  <div><dt>This week</dt><dd>${thisWeek}</dd></div>
  <div><dt>Current streak</dt><dd>${streak} ${streak===1?'week':'weeks'}</dd></div></dl>
- <small>Discards don't cost points; honest logging keeps your numbers useful.</small>
+ <small>Discards never affect your score, so log them honestly.</small>
  </section>`
 }
 function stats(history){

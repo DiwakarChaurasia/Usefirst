@@ -6,10 +6,10 @@
 
 - Compute points and streaks from the current kitchen's history. Undo, restore and backup import recalculate the card.
 - Preserve original batch shares through numeric and text splits. Legacy records without reliable shares count as whole batches.
-- Award the 25-point bonus only after Sunday closes. An open week cannot extend a streak. A discard never subtracts points.
+- Award 25 points for each completed Monday–Sunday week with at least three on-time Used records. The streak counts consecutive completed weeks with at least one on-time use. A use qualifies when its done date is on or before its planned day. Late uses and discards never affect points, bonuses or streaks.
 - No pilot results evaluate the score. Confirm the actual merge date before applying the README release note.
 
 ## Checks
 
-- Node VM suite — 104 checks passed.
+- Node VM suite — 108 checks passed.
 - Chrome Headless Shell — PASS, including the 360px card, undo, restore, deletion and a legacy backup import.

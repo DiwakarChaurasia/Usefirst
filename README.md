@@ -32,7 +32,7 @@ Compare discarded purchase value across a baseline week and a reminder week with
 
 Show overdue entries for attention but exclude them from recipes. Keep demo and personal groceries separate. Chips show up to five urgent batches.
 
-History opens with the UseFirst score, this week's points and the current streak. Points have no redemption value. Logging a discard never deducts points.
+History opens with the UseFirst score, this week's points and the current streak. Points have no redemption value. Discards never affect your score, so log them honestly.
 
 **Pilot status** — The score is planned for 11 Jan 2027, after the pilot ends on 10 Jan. It has not been evaluated. If the merge happens on schedule, use this release note: “added after the pilot (merged 11 Jan 2027), not yet evaluated”.
 
@@ -50,13 +50,13 @@ English and Hindi aliases power suggestions and duplicate warnings. Eighteen rec
 
 The app recalculates points from History whenever it renders the card. It stores no score. Each on-time Used record earns 10 points times its share of the original batch, rounded per record to the nearest whole point (halves round up). Late uses earn zero base points. For example, using half of the remaining half earns 3 points. Older records without a recorded share count as whole batches. Earlier numeric splits cannot always be reconstructed.
 
-Weeks run Monday through Sunday in local time. Once a week closes, three or more Used records and no discards earn 25 bonus points. The streak counts consecutive completed weeks with at least one use and no discards. Late uses count toward both weekly conditions. Empty weeks break the streak. This week's score shows base points until the week closes.
+Weeks run Monday through Sunday in local time. Each completed week with at least three Used records logged as done on or before their planned day earns 25 bonus points. The streak counts consecutive completed weeks with at least one on-time use. A week without an on-time use breaks the streak. Late uses and discards are ignored for points, bonuses and streaks. This week's score shows base points until the week closes.
 
 [Build evidence](evidence/stages.md#build)
 
 ### 6. Test
 
-The VM checks 104 assertions. The browser suite exercises the 360px score card, legacy backup import, storage isolation and reload. The owner reports checking the layout and backup round trip in Chrome on Android.
+The VM checks 108 assertions. The browser suite exercises the 360px score card, legacy backup import, storage isolation and reload. The owner reports checking the layout and backup round trip in Chrome on Android.
 
 [Test evidence](evidence/stages.md#test)
 

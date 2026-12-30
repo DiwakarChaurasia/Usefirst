@@ -33,7 +33,7 @@ try{
    const card=doc.querySelector('main > .score:first-child')
    check(card&&card.querySelector('dd').textContent==='0','empty history score')
    check(card.getBoundingClientRect().right<=360&&card.scrollWidth<=card.clientWidth,'score fits at 360px')
-   check(card.innerText.includes("Discards don't cost points; honest logging keeps your numbers useful."),'score guidance')
+   check(card.innerText.includes("Discards never affect your score, so log them honestly."),'score guidance')
    mobile.partial(0,.5)
    check(doc.querySelector('.score dd').textContent==='5','half batch at 360px')
    mobile.undo()
