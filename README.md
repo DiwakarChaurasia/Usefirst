@@ -32,6 +32,10 @@ Compare discarded purchase value across a baseline week and a reminder week with
 
 Show overdue entries for attention but exclude them from recipes. Keep demo and personal groceries separate. Chips show up to five urgent batches.
 
+History opens with the UseFirst score, this week's points and the current streak. Points have no redemption value. Logging a discard never deducts points.
+
+**Pilot status** — The score is planned for 11 Jan 2027, after the pilot ends on 10 Jan. It has not been evaluated. If the merge happens on schedule, use this release note: “added after the pilot (merged 11 Jan 2027), not yet evaluated”.
+
 [Design evidence](evidence/stages.md#design)
 
 ### 4. Plan
@@ -44,11 +48,15 @@ Each batch has a stable id, name, qty, cost, day, addedOn and portion. History a
 
 English and Hindi aliases power suggestions and duplicate warnings. Eighteen recipe rules match available batches. Cooked this confirms each portion and supports one undo for the meal. Above 1 kg, 1 L or six units it suggests half. The keyboard and touch controls run in one HTML file.
 
+The app recalculates points from History whenever it renders the card. It stores no score. Each on-time Used record earns 10 points times its share of the original batch, rounded per record to the nearest whole point (halves round up). Late uses earn zero base points. For example, using half of the remaining half earns 3 points. Older records without a recorded share count as whole batches. Earlier numeric splits cannot always be reconstructed.
+
+Weeks run Monday through Sunday in local time. Once a week closes, three or more Used records and no discards earn 25 bonus points. The streak counts consecutive completed weeks with at least one use and no discards. Late uses count toward both weekly conditions. Empty weeks break the streak. This week's score shows base points until the week closes.
+
 [Build evidence](evidence/stages.md#build)
 
 ### 6. Test
 
-The VM checks 83 assertions. The browser suite exercises the 360px layout, storage isolation and reload. The owner reports checking the layout and backup round trip in Chrome on Android.
+The VM checks 104 assertions. The browser suite exercises the 360px score card, legacy backup import, storage isolation and reload. The owner reports checking the layout and backup round trip in Chrome on Android.
 
 [Test evidence](evidence/stages.md#test)
 

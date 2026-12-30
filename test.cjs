@@ -29,6 +29,16 @@ try{
  for(const tab of ['History','All']){
   mobile.show(tab)
   check(doc.documentElement.scrollWidth<=mobile.innerWidth,tab+' viewport overflow')
+  if(tab==='History'){
+   const card=doc.querySelector('main > .score:first-child')
+   check(card&&card.querySelector('dd').textContent==='0','empty history score')
+   check(card.getBoundingClientRect().right<=360&&card.scrollWidth<=card.clientWidth,'score fits at 360px')
+   check(card.innerText.includes("Discards don't cost points; honest logging keeps your numbers useful."),'score guidance')
+   mobile.partial(0,.5)
+   check(doc.querySelector('.score dd').textContent==='5','half batch at 360px')
+   mobile.undo()
+   check(doc.querySelector('.score dd').textContent==='0','mobile score undo')
+  }
   const h=doc.querySelector('#heading'),rect=h.getBoundingClientRect()
   check(Math.abs(rect.height-parseFloat(mobile.getComputedStyle(h).lineHeight))<1,tab+' heading wraps')
   check(rect.bottom<=doc.querySelector('nav button').getBoundingClientRect().top,tab+' filters beside heading')
@@ -145,6 +155,17 @@ try{
  window.confirm=()=>true
  await importBackup(fileStub)
  check(rows[0].reason==='Spoiled'&&rows[0].status==='Discarded','import')
+ const legacy={version:1,ufSample:[],ufOwn:[{name:'Rice',day:date(),done:date(),status:'Used',qty:'1 kg',cost:80}]}
+ await importBackup({text:async()=>JSON.stringify(legacy)})
+ show('History')
+ check($('.score dd').textContent==='10'&&rows[0].portion===1,'old backup score')
+ $('article button').click()
+ check($('.score dd').textContent==='0','restore recalculates score')
+ show('All')
+ $('article button').click()
+ $('#remove').click()
+ show('History')
+ check(!rows.length&&$('.score dd').textContent==='0','delete after restore')
  document.body.innerHTML='<output>PASS</output>'
  }
 }catch(e){document.body.innerHTML='<output>'+e.message+'</output>'}

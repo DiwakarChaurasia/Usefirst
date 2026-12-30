@@ -19,6 +19,13 @@ footer section{margin-top:14px;flex-wrap:wrap}
 .search{display:block;font-size:14px;color:#174936;margin-top:6px}
 .video[aria-disabled=true]{background:#e7e9e6;color:#595e59}
 .search[aria-disabled=true]{color:#666}
+.score{display:block;background:#e2efcd;border-radius:18px;padding:20px;margin-top:14px}
+.score h3{font:26px Georgia;margin:0 0 14px}
+.score dl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
+.score dt{font-size:13px;font-weight:600}
+.score dd{font:28px Georgia;margin:4px 0 0}
+.score small{color:#315240}
+@media(max-width:420px){.score{padding:14px}.score dt{min-height:36px}.score dd{font-size:23px}}
 </style>
 <header><span class="brand grow">🌱 UseFirst</span><button id="mode"></button><button class="dark" onclick="edit()">＋ Add item</button></header>
 <small id="notice"></small>
@@ -108,7 +115,7 @@ function amount(q){
  if(m)return {value:Number(m[0].replaceAll(',','')),suffix:q.slice(m[0].length)}
 }
 function quantity(x){
- return x.portion<1?x.qty+' (~'+(Math.round(x.portion*100)||'<1')+'%)':x.qty
+ return x.portion<1&&!amount(x.qty)?x.qty+' (~'+(Math.round(x.portion*100)||'<1')+'%)':x.qty
 }
 function scaled(q,f){
  const a=amount(q)
@@ -122,10 +129,9 @@ function split(x,f,n,reason){
  if(amount(x.qty)){
   piece.qty=scaled(x.qty,f)
   x.qty=scaled(x.qty,1-f)
- }else{
-  piece.portion=(x.portion??1)*f
-  x.portion=(x.portion??1)*(1-f)
  }
+ piece.portion=(x.portion??1)*f
+ x.portion=(x.portion??1)*(1-f)
  record(piece,n,reason)
  x.cost=(cents-part)/100
  rows.push(piece)
@@ -178,6 +184,43 @@ function card(x,h){
  return `<article><span class="icon">${icon(x.name)}</span><div class="grow name"><b>${esc(x.name)}</b><br>
  <small>${esc(quantity(x))} · ${money(x.cost)}${esc(details)}</small></div>
  <span class="tag ${cls}">${h?x.status:due(d)}</span><div class="actions">${buttons}</div></article>`
+}
+function score(history,now=new Date()){
+ const monday=date(-((now.getDay()+6)%7),now)
+ const weeks=new Map()
+ let total=0,thisWeek=0,streak=0
+ for(const x of history){
+  if(!x.status||!x.done)continue
+  const offset=Math.floor(gap(x.done,monday)/7)
+  const group=weeks.get(offset)??{used:0,discarded:false}
+  weeks.set(offset,group)
+  if(x.status==='Discarded')group.discarded=true
+  if(x.status!=='Used')continue
+  group.used++
+  const points=x.done<=x.day?Math.round(10*(x.portion??1)):0
+  total+=points
+  if(offset===0)thisWeek+=points
+ }
+ // Only closed weeks can qualify. A discard never removes an earned bonus.
+ for(const [offset,group] of weeks){
+  if(offset<0&&group.used>=3&&!group.discarded)total+=25
+ }
+ for(let offset=-1;weeks.has(offset);offset--){
+  const group=weeks.get(offset)
+  if(!group.used||group.discarded)break
+  streak++
+ }
+ return {total,thisWeek,streak}
+}
+function scoreCard(history){
+ const {total,thisWeek,streak}=score(history)
+ return `<section class="score" aria-labelledby="scoreTitle">
+ <h3 id="scoreTitle">UseFirst score</h3>
+ <dl><div><dt>Total score</dt><dd>${total}</dd></div>
+ <div><dt>This week</dt><dd>${thisWeek}</dd></div>
+ <div><dt>Current streak</dt><dd>${streak} ${streak===1?'week':'weeks'}</dd></div></dl>
+ <small>Discards don't cost points; honest logging keeps your numbers useful.</small>
+ </section>`
 }
 function stats(history){
  const discarded=history.filter(x=>x.status==='Discarded'),groups=new Map()
@@ -457,7 +500,7 @@ function show(t){
   b.classList.toggle('active',b.textContent===t)
   b.setAttribute('aria-pressed',b.textContent===t)
  })
- $('main').innerHTML=(h?stats(history):'')+(items.map(x=>card(x,h)).join('')||
+ $('main').innerHTML=(h?scoreCard(history)+stats(history):'')+(items.map(x=>card(x,h)).join('')||
  '<p>'+(h?'Mark an item used or discarded to see its value here.':pending.length?'Nothing due soon.':'Your kitchen is empty.')+'</p>')
 }
 function popup(title,html){$('#title').textContent=title;$('#body').innerHTML=html;box.showModal()}
@@ -472,7 +515,7 @@ function edit(i){
  if(!name||!qty)return alert('Enter a grocery and quantity.')
  if(duplicate(x,name))return
  clearUndo()
- rows[i??rows.length]={...x,portion:qty===x.qty?(x.portion??1):1,id:x.id??fresh(),addedOn:x.addedOn??date(),reason:x.reason??"",name,qty,cost:Number(f.get('cost')),day:f.get('day')};tab='All';save()
+ rows[i??rows.length]={...x,portion:x.portion??1,id:x.id??fresh(),addedOn:x.addedOn??date(),reason:x.reason??"",name,qty,cost:Number(f.get('cost')),day:f.get('day')};tab='All';save()
  }
 }
 

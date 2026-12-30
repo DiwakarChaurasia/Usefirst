@@ -19,6 +19,7 @@ The available local Codex session files, including compressed rollouts, and the 
 | 26 Dec 2026 | Add live demo URL and hosted results | 6.3 Astra | Medium | Medium was selected; under the effort policy, Low would have been enough for a text-only change. Switched to Low for later documentation tasks. | README and verification updated |
 | 26 Dec 2026 | Correct effort rationale in model log | 6.3 Astra | Low | Text-only correction, checked by reading the diff | Rationale aligned with policy |
 | 26 Dec 2026 | Record hosted CI, Pages and release verification | 6.3 Astra | Low | Text-only update, checked by reading the diff | Hosted checks and v1.0.0 download and opening recorded |
+| 30 Dec 2026 | Add UseFirst score and completed-week streak | TODO (owner to confirm) | TODO (owner to confirm) | TODO (owner to confirm) | 104 Node checks and browser suite passed on the feature branch |
 
 ## Effort policy
 
