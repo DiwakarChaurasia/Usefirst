@@ -32,7 +32,7 @@ Compare discarded purchase value across a baseline week and a reminder week with
 
 Show overdue entries for attention but exclude them from recipes. Keep demo and personal groceries separate. Chips show up to five urgent batches.
 
-History opens with the UseFirst score, this week's points and the current streak. Points have no redemption value. Discards never affect your score, so log them honestly.
+History opens with the UseFirst score, this week's points and the current streak. Points count from 11 Jan 2027. Earlier records stay visible in History. Points have no redemption value. Discards never affect your score, so log them honestly.
 
 **Pilot status** — The score is planned for 11 Jan 2027, after the pilot ends on 10 Jan. It has not been evaluated. If the merge happens on schedule, use this release note: “added after the pilot (merged 11 Jan 2027), not yet evaluated”.
 
@@ -48,15 +48,19 @@ Each batch has a stable id, name, qty, cost, day, addedOn and portion. History a
 
 English and Hindi aliases power suggestions and duplicate warnings. Eighteen recipe rules match available batches. Cooked this confirms each portion and supports one undo for the meal. Above 1 kg, 1 L or six units it suggests half. The keyboard and touch controls run in one HTML file.
 
-The app recalculates points from History whenever it renders the card. It stores no score. Each on-time Used record earns 10 points times its share of the original batch, rounded per record to the nearest whole point (halves round up). Late uses earn zero base points. For example, using half of the remaining half earns 3 points. Older records without a recorded share count as whole batches. Earlier numeric splits cannot always be reconstructed.
+The card recalculates from History and stores no score. A Used record qualifies only if its done date falls between 11 Jan 2027 and today, inclusive, and is on or before its planned day. Late uses, discards and future dates contribute nothing.
 
-Weeks run Monday through Sunday in local time. Each completed week with at least three Used records logged as done on or before their planned day earns 25 bonus points. The streak counts consecutive completed weeks with at least one on-time use. A week without an on-time use breaks the streak. Late uses and discards are ignored for points, bonuses and streaks. This week's score shows base points until the week closes.
+Split pieces keep the original batchId and their share of the original quantity. Existing records without a batchId use their own ID. Version 1 backups remain compatible. We cannot reconstruct unrecorded shares in older purchases. Use Add item for a new purchase instead of editing a remaining portion.
+
+For each batch, add the qualifying shares, multiply by 10 and round once to the nearest whole point. Two halves, a quarter plus the remainder, and a half plus two quarters each earn 10 points. This week's base points are the change from the previous Sunday’s rounded balance. A quarter used last week earns 3 points and the remaining three quarters this week earn 7.
+
+Each completed local Monday–Sunday week with at least three distinct qualifying batches earns 25 bonus points. The streak counts consecutive completed weeks with at least one qualifying batch. Neither the streak nor the bonus includes the open week.
 
 [Build evidence](evidence/stages.md#build)
 
 ### 6. Test
 
-The VM checks 108 assertions. The browser suite exercises the 360px score card, legacy backup import, storage isolation and reload. The owner reports checking the layout and backup round trip in Chrome on Android.
+The VM checks 124 assertions. The browser suite exercises the 360px score card with six-digit totals and a 52-week streak, legacy backup import, storage isolation and reload. The owner reports checking the layout and backup round trip in Chrome on Android.
 
 [Test evidence](evidence/stages.md#test)
 

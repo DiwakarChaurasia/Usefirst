@@ -1,7 +1,12 @@
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),cp=require('node:child_process'),url=require('node:url')
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'usefirst-'))
 const file=path.join(tmp,'check.html')
-const app=fs.readFileSync(path.join(__dirname,'UseFirst.html'),'utf8')
+// Exercise real on-time actions even when the suite runs before scoring launches.
+const app=fs.readFileSync(path.join(__dirname,'UseFirst.html'),'utf8').replace('<script>',`<script>
+window.Date=class extends Date{
+ constructor(...args){super(...(args.length?args:[2028,0,10,12]))}
+}
+`)
 const tests=`
 ;(async()=>{
 function check(ok,label){if(!ok)throw Error(label)}
@@ -34,10 +39,33 @@ try{
    check(card&&card.querySelector('dd').textContent==='0','empty history score')
    check(card.getBoundingClientRect().right<=360&&card.scrollWidth<=card.clientWidth,'score fits at 360px')
    check(card.innerText.includes("Discards never affect your score, so log them honestly."),'score guidance')
+   check(card.textContent.includes('Points count from 11 Jan 2027.'),'score start note')
    mobile.partial(0,.5)
    check(doc.querySelector('.score dd').textContent==='5','half batch at 360px')
    mobile.undo()
    check(doc.querySelector('.score dd').textContent==='0','mobile score undo')
+  }
+  if(tab==='History'){
+   // Render the actual score card without constructing 10,052 grocery cards.
+   const history=Array.from({length:10052},(_,id)=>{
+    const done=mobile.date(id<52?-1-7*id:0)
+    return {id,done,day:done,status:'Used'}
+   })
+   doc.querySelector('main').innerHTML=mobile.scoreCard(history)
+   const card=doc.querySelector('.score'),cells=Array.from(card.querySelectorAll('dl div'))
+   check(Array.from(card.querySelectorAll('dd'),el=>el.textContent).join('|')==='100520|100000|52 weeks','large score fixture')
+   check(doc.documentElement.scrollWidth<=360&&card.scrollWidth<=card.clientWidth,'large score overflow')
+   const bounds=card.getBoundingClientRect()
+   for(const el of card.querySelectorAll('h3,dt,dd,small')){
+    const r=el.getBoundingClientRect()
+    check(r.left>=bounds.left&&r.right<=bounds.right&&r.bottom<=bounds.bottom&&el.scrollWidth<=el.clientWidth,'score content bounds')
+   }
+   cells.forEach((cell,i)=>{
+    const r=cell.getBoundingClientRect()
+    check(!i||cells[i-1].getBoundingClientRect().right<=r.left,'score columns overlap')
+    check(cell.firstElementChild.getBoundingClientRect().bottom<=cell.lastElementChild.getBoundingClientRect().top,'score label overlap')
+    check(r.top>=card.querySelector('h3').getBoundingClientRect().bottom&&r.bottom<=card.querySelector('small').getBoundingClientRect().top,'score guidance overlap')
+   })
   }
   const h=doc.querySelector('#heading'),rect=h.getBoundingClientRect()
   check(Math.abs(rect.height-parseFloat(mobile.getComputedStyle(h).lineHeight))<1,tab+' heading wraps')
@@ -155,6 +183,9 @@ try{
  window.confirm=()=>true
  await importBackup(fileStub)
  check(rows[0].reason==='Spoiled'&&rows[0].status==='Discarded','import')
+ await importBackup({text:async()=>JSON.stringify({version:1,ufSample:[],ufOwn:[{name:'Rice',qty:'1 kg',cost:80,status:'Used',day:'2027-01-10',done:'2027-01-10'}]})})
+ show('History')
+ check($('.score dd').textContent==='0'&&$('article').innerText.includes('Rice'),'pilot history retained without points')
  const legacy={version:1,ufSample:[],ufOwn:[{name:'Rice',day:date(),done:date(),status:'Used',qty:'1 kg',cost:80}]}
  await importBackup({text:async()=>JSON.stringify(legacy)})
  show('History')
@@ -163,9 +194,18 @@ try{
  check($('.score dd').textContent==='0','restore recalculates score')
  show('All')
  $('article button').click()
+ check($('#hint').textContent==='Bought more? Use Add item instead.','edit guidance')
  $('#remove').click()
  show('History')
  check(!rows.length&&$('.score dd').textContent==='0','delete after restore')
+ await importBackup({text:async()=>JSON.stringify(legacy)})
+ mark(0)
+ partial(0,.25)
+ mark(0,1)
+ const roundTrip=backupJSON()
+ await importBackup({text:async()=>roundTrip})
+ show('History')
+ check(rows.length===2&&rows.every(x=>x.batchId===rows[0].id)&&$('.score dd').textContent==='10','batch identity after import')
  document.body.innerHTML='<output>PASS</output>'
  }
 }catch(e){document.body.innerHTML='<output>'+e.message+'</output>'}

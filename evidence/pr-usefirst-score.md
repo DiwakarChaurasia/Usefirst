@@ -5,11 +5,13 @@
 ## Review notes
 
 - Compute points and streaks from the current kitchen's history. Undo, restore and backup import recalculate the card.
-- Preserve original batch shares through numeric and text splits. Legacy records without reliable shares count as whole batches.
-- Award 25 points for each completed Monday–Sunday week with at least three on-time Used records. The streak counts consecutive completed weeks with at least one on-time use. A use qualifies when its done date is on or before its planned day. Late uses and discards never affect points, bonuses or streaks.
+- Count only on-time Used records completed from 11 Jan 2027 through today. Keep earlier history visible. Discards and late uses never contribute.
+- Share the original batchId across split pieces and preserve it through export and import. Older records fall back to their own ID. Round points once per batch. This week's points use the difference in rounded balances across the week boundary.
+- Award 25 points per completed Monday–Sunday week with three or more distinct qualifying batches. One qualifying batch keeps the streak going. Three portions of one purchase cannot earn a bonus.
+- Remind people editing a batch to use Add item for new purchases.
 - No pilot results evaluate the score. Confirm the actual merge date before applying the README release note.
 
 ## Checks
 
-- Node VM suite — 108 checks passed.
-- Chrome Headless Shell — PASS, including the 360px card, undo, restore, deletion and a legacy backup import.
+- Node VM suite — 124 checks passed, including three ways to split a 1 kg batch, the start date and future dates.
+- Chrome Headless Shell — PASS, including the 360px card with 100,520 points and a 52-week streak, undo, restore, deletion and a legacy backup import.
