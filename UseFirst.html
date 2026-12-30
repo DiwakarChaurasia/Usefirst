@@ -19,6 +19,13 @@ footer section{margin-top:14px;flex-wrap:wrap}
 .search{display:block;font-size:14px;color:#174936;margin-top:6px}
 .video[aria-disabled=true]{background:#e7e9e6;color:#595e59}
 .search[aria-disabled=true]{color:#666}
+.score{display:block;background:#e2efcd;border-radius:18px;padding:20px;margin-top:14px}
+.score h3{font:26px Georgia;margin:0 0 14px}
+.score dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.score dt{font-size:13px;font-weight:600}
+.score dd{font:28px Georgia;margin:4px 0 0}
+.score small{color:#315240}
+@media(max-width:420px){.score{padding:14px}.score dt{min-height:36px}.score dd{font-size:21px}}
 </style>
 <header><span class="brand grow">🌱 UseFirst</span><button id="mode"></button><button class="dark" onclick="edit()">＋ Add item</button></header>
 <small id="notice"></small>
@@ -50,11 +57,11 @@ const money=n=>'₹'+n.toLocaleString('en-IN',{maximumFractionDigits:2})
 
 let serial=Date.now(),snapshot=null,undoUntil=0
 function fresh(){
- do{serial++}while(rows.some(x=>x.id===serial))
+ do{serial++}while(rows.some(x=>x.id===serial||x.batchId===serial))
  return serial
 }
 function migrate(list){
- const ids=new Set(),reserved=new Set(list.map(x=>x.id))
+ const ids=new Set(),reserved=new Set(list.flatMap(x=>[x.id,x.batchId]))
  for(const x of list){
   if(!Number.isSafeInteger(x.id)||ids.has(x.id)){
    do{x.id=fresh()}while(reserved.has(x.id))
@@ -108,7 +115,7 @@ function amount(q){
  if(m)return {value:Number(m[0].replaceAll(',','')),suffix:q.slice(m[0].length)}
 }
 function quantity(x){
- return x.portion<1?x.qty+' (~'+(Math.round(x.portion*100)||'<1')+'%)':x.qty
+ return x.portion<1&&!amount(x.qty)?x.qty+' (~'+(Math.round(x.portion*100)||'<1')+'%)':x.qty
 }
 function scaled(q,f){
  const a=amount(q)
@@ -118,14 +125,14 @@ function scaled(q,f){
 }
 function split(x,f,n,reason){
  const cents=Math.round(x.cost*100),part=Math.round(cents*f)
+ x.batchId??=x.id
  const piece={...x,id:fresh(),cost:part/100}
  if(amount(x.qty)){
   piece.qty=scaled(x.qty,f)
   x.qty=scaled(x.qty,1-f)
- }else{
-  piece.portion=(x.portion??1)*f
-  x.portion=(x.portion??1)*(1-f)
  }
+ piece.portion=(x.portion??1)*f
+ x.portion=(x.portion??1)*(1-f)
  record(piece,n,reason)
  x.cost=(cents-part)/100
  rows.push(piece)
@@ -178,6 +185,45 @@ function card(x,h){
  return `<article><span class="icon">${icon(x.name)}</span><div class="grow name"><b>${esc(x.name)}</b><br>
  <small>${esc(quantity(x))} · ${money(x.cost)}${esc(details)}</small></div>
  <span class="tag ${cls}">${h?x.status:due(d)}</span><div class="actions">${buttons}</div></article>`
+}
+const SCORE_START='2027-01-11'
+function score(history,now=new Date()){
+ const monday=date(-((now.getDay()+6)%7),now)
+ const today=date(0,now),weeks=new Map(),batches=new Map()
+ let total=0,thisWeek=0,streak=0
+ for(const x of history){
+  if(x.status!=='Used'||!x.done||!x.day||x.done<SCORE_START||x.done>today||x.done>x.day)continue
+  const id=x.batchId??x.id
+  const batch=batches.get(id)??{share:0,prior:0}
+  batch.share+=x.portion??1
+  batches.set(id,batch)
+  if(x.done<monday){
+   batch.prior+=x.portion??1
+   const offset=Math.floor(gap(x.done,monday)/7)
+   if(!weeks.has(offset))weeks.set(offset,new Set())
+   weeks.get(offset).add(id)
+  }
+ }
+ // Subtract the previous rounded balance so splits across Mondays still add up.
+ for(const {share,prior} of batches.values()){
+  const points=Math.round(10*share)
+  total+=points
+  thisWeek+=points-Math.round(10*prior)
+ }
+ for(const ids of weeks.values())if(ids.size>=3)total+=25
+ while(weeks.has(-1-streak))streak++
+ return {total,thisWeek,streak}
+}
+function scoreCard(history){
+ const {total,thisWeek,streak}=score(history)
+ return `<section class="score" aria-labelledby="scoreTitle">
+ <h3 id="scoreTitle">UseFirst score</h3>
+ <dl><div><dt>Total score</dt><dd>${total}</dd></div>
+ <div><dt>This week</dt><dd>${thisWeek}</dd></div>
+ <div><dt>Current streak</dt><dd>${streak} ${streak===1?'week':'weeks'}</dd></div></dl>
+ <small>Discards never affect your score, so log them honestly.</small><br>
+ <small>Points count from 11 Jan 2027.</small>
+ </section>`
 }
 function stats(history){
  const discarded=history.filter(x=>x.status==='Discarded'),groups=new Map()
@@ -385,6 +431,7 @@ function validDate(s){
 function validBackup(data){
  return data?.version===1&&['ufOwn','ufSample'].every(k=>Array.isArray(data[k])&&data[k].every(x=>
   x&&typeof x.name==='string'&&x.name.trim()&&typeof x.qty==='string'&&x.qty.trim()&&
+  (x.batchId==null||Number.isSafeInteger(x.batchId))&&
   (x.portion==null||Number.isFinite(x.portion)&&x.portion>0&&x.portion<=1)&&
   Number.isFinite(x.cost)&&x.cost>=0&&validDate(x.day)&&(x.addedOn==null||validDate(x.addedOn))&&
   (x.reason==null||typeof x.reason==='string')&&[undefined,'Used','Discarded'].includes(x.status)&&
@@ -457,7 +504,7 @@ function show(t){
   b.classList.toggle('active',b.textContent===t)
   b.setAttribute('aria-pressed',b.textContent===t)
  })
- $('main').innerHTML=(h?stats(history):'')+(items.map(x=>card(x,h)).join('')||
+ $('main').innerHTML=(h?scoreCard(history)+stats(history):'')+(items.map(x=>card(x,h)).join('')||
  '<p>'+(h?'Mark an item used or discarded to see its value here.':pending.length?'Nothing due soon.':'Your kitchen is empty.')+'</p>')
 }
 function popup(title,html){$('#title').textContent=title;$('#body').innerHTML=html;box.showModal()}
@@ -465,6 +512,7 @@ function edit(i){
  let x=rows[i]||{name:'',qty:'',cost:'',day:date(2)}
  popup((i==null?'Add item':'Edit item')+(demo?' · Demo':''),'<form><label>Grocery<input required maxlength="60" name="food" placeholder="e.g. Paneer" value="'+esc(x.name)+'"></label><label>Quantity<input required maxlength="30" name="qty" placeholder="200 g" value="'+esc(x.qty)+'"></label><label>Total price (₹)<input required type="number" min="0" max="999999" step=".01" name="cost" value="'+x.cost+'"></label><label>Plan to use by<input required type="date" name="day" value="'+x.day+'"><small id="hint"></small></label><button class="dark">Save item</button> '+(i==null?'':'<button type="button" id="remove">Delete entry</button>')+'</form>')
  if(i==null)suggest()
+ else $('#hint').textContent='Bought more? Use Add item instead.'
  if(i!=null)$('#remove').onclick=()=>{if(confirm('Delete this entry without recording any waste?')){clearUndo();rows.splice(i,1);save()}}
  $('form').onsubmit=e=>{
  e.preventDefault()
@@ -472,7 +520,7 @@ function edit(i){
  if(!name||!qty)return alert('Enter a grocery and quantity.')
  if(duplicate(x,name))return
  clearUndo()
- rows[i??rows.length]={...x,portion:qty===x.qty?(x.portion??1):1,id:x.id??fresh(),addedOn:x.addedOn??date(),reason:x.reason??"",name,qty,cost:Number(f.get('cost')),day:f.get('day')};tab='All';save()
+ rows[i??rows.length]={...x,portion:x.portion??1,id:x.id??fresh(),addedOn:x.addedOn??date(),reason:x.reason??"",name,qty,cost:Number(f.get('cost')),day:f.get('day')};tab='All';save()
  }
 }
 
